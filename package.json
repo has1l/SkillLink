@@ -1,0 +1,18 @@
+{
+  "name": "skilllink-monorepo",
+  "version": "1.0.0",
+  "description": "SkillLink - P2P платформа обмена навыками",
+  "private": true,
+  "scripts": {
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:backend": "cd backend && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "prisma:gen": "cd backend && npm run prisma:gen",
+    "prisma:mig": "cd backend && npm run prisma:mig"
+  }
+}
+
+
+

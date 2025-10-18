@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  telegramId String   @unique
+  username   String?
+  name       String?
+  avatarUrl  String?
+  city       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  skills             Skill[]
+  fromRequests       SessionRequest[] @relation("from_requests")
+  toRequests         SessionRequest[] @relation("to_requests")
+  reviewsAuthored    Review[]         @relation("reviews_authored")
+  interactionEvents  InteractionEvent[]
+}
+
+model Skill {
+  id          Int       @id @default(autoincrement())
+  user        User      @relation(fields: [userId], references: [id])
+  userId      Int
+  title       String
+  description String?
+  tags        String[]
+  mode        SkillMode
+  createdAt   DateTime  @default(now())
+}
+
+enum SkillMode {
+  GIVE
+  WANT
+}
+
+model SessionRequest {
+  id          Int           @id @default(autoincrement())
+  from        User          @relation("from_requests", fields: [fromUserId], references: [id])
+  fromUserId  Int
+  to          User          @relation("to_requests", fields: [toUserId], references: [id])
+  toUserId    Int
+  status      SessionStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  agreedAt    DateTime?
+  events      InteractionEvent[]
+  review      Review?
+}
+
+model InteractionEvent {
+  id               Int            @id @default(autoincrement())
+  sessionRequest   SessionRequest @relation(fields: [sessionRequestId], references: [id])
+  sessionRequestId Int
+  user             User           @relation(fields: [userId], references: [id])
+  userId           Int
+  type             EventType
+  payload          Json?
+  createdAt        DateTime       @default(now())
+}
+
+model Review {
+  id               Int            @id @default(autoincrement())
+  sessionRequest   SessionRequest @relation(fields: [sessionRequestId], references: [id])
+  sessionRequestId Int            @unique
+  author           User           @relation("reviews_authored", fields: [authorId], references: [id])
+  authorId         Int
+  rating           Int
+  comment          String?
+  createdAt        DateTime       @default(now())
+}
+
+enum SessionStatus {
+  PENDING
+  AGREED
+  REJECTED
+  COMPLETED
+}
+
+enum EventType {
+  PROPOSAL
+  RESPONSE
+  ACCEPT
+  REJECT
+  CONFIRM
+}
+
+
+
